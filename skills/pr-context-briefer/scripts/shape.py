@@ -18,13 +18,17 @@ def _is_noise(repo, commit):
     ).is_noise
 
 
-def _real_intro(repo, base, path, start, end, blamed_sha):
+def _real_intro(repo, path, start, end, blamed_sha):
     commit = gitq.commit_meta(repo, blamed_sha)
     if not _is_noise(repo, commit):
         return commit
     # 노이즈 뒤의 진짜 도입 커밋: 그 라인 범위의 히스토리에서 첫 비노이즈.
     # line_history는 (Commit이 아니라) sha 문자열을 최신순으로 돌려준다.
-    for cand_sha in gitq.line_history(repo, path, start, end, rev=base):
+    # rev는 base가 아니라 blamed_sha 자체로 건다: 노이즈 커밋보다 나중에
+    # 나온 커밋은 그 노이즈가 가린 내용을 쓴 커밋일 수 없으므로, 워크를
+    # 노이즈 커밋 시점까지의 히스토리로 좁혀야 같은 hunk 안 다른 라인의
+    # 최신 커밋을 잘못 집어오는 일이 없다.
+    for cand_sha in gitq.line_history(repo, path, start, end, rev=blamed_sha):
         if cand_sha == blamed_sha:
             continue
         cand = gitq.commit_meta(repo, cand_sha)
@@ -46,7 +50,7 @@ def collect(repo, base, changed_files, ev, *, max_range=400):
             start = h.old_start
             end = min(h.old_start + h.old_len - 1, h.old_start + max_range - 1)
             for sha in set(gitq.blame_shas(repo, cf.old_path, start, end, rev=base)):
-                intro = _real_intro(repo, base, cf.old_path, start, end, sha)
+                intro = _real_intro(repo, cf.old_path, start, end, sha)
                 key = (cf.old_path, intro.sha)
                 if key in seen:
                     continue
