@@ -370,6 +370,45 @@ class TestRevParam(unittest.TestCase):
             explicit = gitq.line_history(info["repo"], path, 1, 1, rev=head)
             self.assertEqual(default, explicit)
 
+    def test_blame_shas_rev_position_with_older_commit(self):
+        """Test rev parameter is correctly positioned by comparing blame results
+        at different points in history. This proves the rev parameter is actually
+        used, not just that the keyword exists."""
+        with tempfile.TemporaryDirectory(dir=_TEST_TMPDIR) as tmp:
+            info = make_fixture_repo.build_f1(tmp)
+            head = gitq.run_git(info["repo"], ["rev-parse", "HEAD"]).strip()
+            parent = gitq.run_git(info["repo"], ["rev-parse", "HEAD~1"]).strip()
+            paths = gitq.run_git(info["repo"], ["ls-files"]).splitlines()
+            path = paths[0]
+            # Blame at HEAD vs at parent should differ (parent commit may not have
+            # some lines that exist in HEAD)
+            head_blame = gitq.blame_shas(info["repo"], path, 1, 1, rev=head)
+            parent_blame = gitq.blame_shas(info["repo"], path, 1, 1, rev=parent)
+            # The two should be different because the line's history differs at
+            # different points. If rev parameter were ignored or mispositioned,
+            # both would return the same result.
+            self.assertNotEqual(head_blame, parent_blame,
+                                "blame_shas should return different results for different revisions")
+
+    def test_line_history_rev_position_with_older_commit(self):
+        """Test rev parameter is correctly positioned by comparing line_history
+        results at different points in history."""
+        with tempfile.TemporaryDirectory(dir=_TEST_TMPDIR) as tmp:
+            info = make_fixture_repo.build_f1(tmp)
+            head = gitq.run_git(info["repo"], ["rev-parse", "HEAD"]).strip()
+            parent = gitq.run_git(info["repo"], ["rev-parse", "HEAD~1"]).strip()
+            paths = gitq.run_git(info["repo"], ["ls-files"]).splitlines()
+            path = paths[0]
+            head_history = gitq.line_history(info["repo"], path, 1, 1, rev=head)
+            parent_history = gitq.line_history(info["repo"], path, 1, 1, rev=parent)
+            # The histories should differ: at parent, the history is shorter
+            # (more recent commits don't exist yet in parent's timeline)
+            self.assertNotEqual(head_history, parent_history,
+                                "line_history should return different results for different revisions")
+            # Parent history should be shorter (it can't include commits made after parent)
+            self.assertLess(len(parent_history), len(head_history),
+                            "history at parent commit should be shorter than at HEAD")
+
     def test_diff_and_merge_base_allowed(self):
         # 새로 허용한 read-only 서브커맨드가 가드를 통과하는지
         with tempfile.TemporaryDirectory(dir=_TEST_TMPDIR) as tmp:
