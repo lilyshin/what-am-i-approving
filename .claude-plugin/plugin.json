@@ -1,0 +1,12 @@
+{
+  "name": "pr-context-briefer",
+  "version": "0.1.0",
+  "description": "Briefs the human reviewer before they read a PR: why the touched code is shaped the way it is, the full blast radius of the change, and prior reverts in the same area — facts with commit-level evidence, never verdicts.",
+  "author": { "name": "lilyshin" },
+  "homepage": "https://github.com/lilyshin/pr-context-briefer",
+  "repository": "https://github.com/lilyshin/pr-context-briefer",
+  "license": "MIT",
+  "keywords": ["git", "pull-request", "code-review", "history", "blame", "context", "archaeology"],
+  "skills": ["./skills/"],
+  "commands": ["./commands/brief.md"]
+}

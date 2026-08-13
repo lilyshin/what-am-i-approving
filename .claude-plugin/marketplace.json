@@ -1,0 +1,18 @@
+{
+  "name": "pr-context-briefer",
+  "owner": { "name": "lilyshin" },
+  "metadata": {
+    "description": "Arms the human PR reviewer with history, blast radius and precedent — evidence, not verdicts",
+    "version": "0.1.0",
+    "pluginRoot": "."
+  },
+  "plugins": [
+    {
+      "name": "pr-context-briefer",
+      "source": "./",
+      "description": "Before you review a PR: why that code is shaped that way, every caller the change touches, and past reverts in the same area — with commit-level citations.",
+      "version": "0.1.0",
+      "keywords": ["git", "pull-request", "code-review", "history", "context", "리뷰", "브리핑"]
+    }
+  ]
+}
