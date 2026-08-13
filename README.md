@@ -22,20 +22,43 @@ tracing, citation enforcement), pointed at pull requests.
 
 ## Status
 
-Design phase. See
-[`docs/specs/2026-08-13-pr-context-briefer-design.md`](docs/specs/2026-08-13-pr-context-briefer-design.md).
+Implemented. Read-only git layer, noise filter, four evidence collectors,
+citation-enforced rendering, and the `/brief` command all exist and are
+covered by an end-to-end test suite. See
+[`docs/specs/2026-08-13-pr-context-briefer-design.md`](docs/specs/2026-08-13-pr-context-briefer-design.md)
+for the design and
+[`skills/pr-context-briefer/evidence-schema.md`](skills/pr-context-briefer/evidence-schema.md)
+for the evidence format.
 
-## Planned usage
+## Usage
 
 ```
 /brief 482            # brief me on PR #482 (gh CLI)
 /brief <pr-url>       # same, by URL
 /brief                # current branch vs its base, no GitHub needed
+/brief --save         # also write the briefing to briefing-<pr-or-branch>.md
 ```
 
-Output: a four-section markdown briefing in the terminal — intent
-mismatches, why-shaped history, blast radius, precedent — where sections
-with nothing noteworthy collapse to a single line.
+A deterministic script gathers evidence (`gather.py` walks the repo with
+git commands only — it never writes to it); the four sections are then
+composed and every claim is mechanically checked for a citation before
+it's shown:
+
+- **Intent** — where the diff strays from what the branch/PR/tickets say
+  it's doing. Only mismatches; it never restates the PR description.
+- **Background** — the real commit that introduced the lines this PR
+  touches, with formatter/rename noise filtered out so a "reformat"
+  commit never gets credited for a hotfix it merely reindented.
+- **Blast radius** — every call site of a changed symbol, PR-touched ones
+  collapsed to a checkmark, untouched ones flagged if they're exposed to
+  the new behavior.
+- **Precedent** — past PRs that touched the same lines/symbols and were
+  later reverted or hotfixed (24-month window by default).
+
+Sections with nothing noteworthy collapse to a single line. Every ⚠️
+carries a commit hash or `file:line` citation — the renderer refuses to
+emit one that doesn't. This tool never issues a verdict; it hands the
+human reviewer facts so they can approve with confidence.
 
 ## License
 
