@@ -1,6 +1,6 @@
 """base...head diff를 구조화한다. 모든 git 호출은 gitq 가드 경유."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import gitq
 
@@ -50,10 +50,45 @@ def _parse_hunks(raw):
     return tuple(hunks)
 
 
+def _file_lines_at(repo, rev, path):
+    """`path`'s content at `rev`, split into lines, or None when it can't be
+    read there (e.g. `path` doesn't exist at `rev` — a deleted file)."""
+    try:
+        content = gitq.run_git(repo, ["show", rev + ":" + path])
+    except RuntimeError:
+        return None
+    return content.splitlines()
+
+
+def _enclosing_symbol(file_lines, new_start):
+    """Nearest def/class (at any indentation) above `new_start` (1-based,
+    unified-diff new-file line number), scanning `file_lines` backward.
+
+    Unlike git's own hunk-header funcname heuristic — which only matches a
+    line starting at column 0 — this looks at every indentation level, so
+    it correctly finds a method inside a class instead of stopping at the
+    class line. None when `file_lines` is None (unreadable file) or no
+    match is found above the position.
+
+    Returns the matched `keyword name` text (e.g. `"def validate"`), not
+    the bare name, so it stays in the same shape as git's raw header text
+    and `changed_symbols` can extract the name from either source the
+    same way.
+    """
+    if file_lines is None:
+        return None
+    for line in reversed(file_lines[:max(new_start - 1, 0)]):
+        m = _SYMBOL_RE.search(line)
+        if m:
+            return m.group(0)
+    return None
+
+
 def diff_files(repo, base, head):
     ns = gitq.run_git(repo, ["-c", "core.quotepath=off", "diff", "-M",
                              "--name-status", base + "..." + head])
     out = []
+    file_lines_cache = {}
     for line in ns.splitlines():
         parts = line.split("\t")
         code = parts[0]
@@ -64,8 +99,20 @@ def diff_files(repo, base, head):
         raw = gitq.run_git(repo, ["-c", "core.quotepath=off", "diff", "-M",
                                   "--no-color", "--no-ext-diff", "--unified=0",
                                   base + "..." + head, "--", old_path, path])
+        if path not in file_lines_cache:
+            file_lines_cache[path] = _file_lines_at(repo, head, path)
+        file_lines = file_lines_cache[path]
+        hunks = []
+        for h in _parse_hunks(raw):
+            # Prefer the file-content-derived symbol: scanning at head
+            # finds the nearest def/class at any indentation, so it is
+            # always at least as specific as git's own header context
+            # (which only matches column-0 lines and stops at, say, the
+            # enclosing class instead of the changed method).
+            enclosing = _enclosing_symbol(file_lines, h.new_start)
+            hunks.append(replace(h, context=enclosing) if enclosing else h)
         out.append(ChangedFile(path=path, old_path=old_path, status=status,
-                               hunks=_parse_hunks(raw)))
+                               hunks=tuple(hunks)))
     return out
 
 
