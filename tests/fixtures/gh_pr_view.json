@@ -1,0 +1,7 @@
+{
+  "title": "Reject sessions without workspace",
+  "body": "Implements WORKMSG-1204. Inactive workspaces must not pass token validation.",
+  "baseRefName": "main",
+  "headRefName": "feature/WORKMSG-1204-workspace-check",
+  "closingIssuesReferences": [{"number": 1204}]
+}
