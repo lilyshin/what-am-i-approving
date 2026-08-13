@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "pr-context-briefer" / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "what-am-i-approving" / "scripts"))
 import gitq
 import noise
 

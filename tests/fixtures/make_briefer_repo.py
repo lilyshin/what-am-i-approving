@@ -1,4 +1,4 @@
-"""pr-context-briefer 테스트용 합성 git 히스토리 빌더 (테스트 전용 — 쓰기 허용)."""
+"""what-am-i-approving 테스트용 합성 git 히스토리 빌더 (테스트 전용 — 쓰기 허용)."""
 import subprocess
 
 AUTH_V1 = (

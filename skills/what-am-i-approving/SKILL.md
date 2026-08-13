@@ -1,5 +1,5 @@
 ---
-name: pr-context-briefer
+name: what-am-i-approving
 description: Use when the user is about to review a pull request or branch and wants the context behind it — why the touched code is shaped the way it is, the blast radius of the change, prior reverts in the same area, and intent mismatches. Triggers include "brief me on this PR", "이 PR 브리핑해줘", "리뷰 전에 맥락 줘", "/brief". Produces an evidence-cited briefing for the human reviewer; it never issues review verdicts.
 ---
 

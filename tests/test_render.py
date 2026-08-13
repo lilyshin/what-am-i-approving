@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "pr-context-briefer" / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "what-am-i-approving" / "scripts"))
 import render
 from evidence import Citation, Evidence, Finding
 
 SHA = "c0ffee1" + "0" * 33
-_SCRIPTS = str(Path(__file__).parent.parent / "skills" / "pr-context-briefer" / "scripts")
+_SCRIPTS = str(Path(__file__).parent.parent / "skills" / "what-am-i-approving" / "scripts")
 _TMP = tempfile.gettempdir()
 
 
