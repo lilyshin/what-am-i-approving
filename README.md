@@ -25,8 +25,6 @@ tracing, citation enforcement), pointed at pull requests.
 Implemented. Read-only git layer, noise filter, four evidence collectors,
 citation-enforced rendering, and the `/brief` command all exist and are
 covered by an end-to-end test suite. See
-[`docs/specs/2026-08-13-what-am-i-approving-design.md`](docs/specs/2026-08-13-what-am-i-approving-design.md)
-for the design and
 [`skills/what-am-i-approving/evidence-schema.md`](skills/what-am-i-approving/evidence-schema.md)
 for the evidence format.
 
